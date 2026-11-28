@@ -76,6 +76,12 @@ class _MainShellState extends State<MainShell> {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+ static final ValueNotifier<String?> selectedCity = ValueNotifier<String?>(null);
+
+static const cities = [
+  'تهران', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'کرج',
+  'اهواز', 'قم', 'کرمانشاه', 'رشت', 'ارومیه', 'یزد',
+];
   final categories = const [
     ('موبایل', Icons.phone_android),
     ('دیجیتال', Icons.laptop_mac),
@@ -107,10 +113,35 @@ class HomePage extends StatelessWidget {
                   Text('بازارچه خرید و فروش', style: TextStyle(fontSize: 11, color: Colors.black54)),
                 ]),
                 const Spacer(),
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.location_on_outlined, size: 18),
-                  label: const Text('انتخاب شهر'),
+                                ValueListenableBuilder<String?>(
+                  valueListenable: HomePage.selectedCity,
+                  builder: (context, city, _) => TextButton.icon(
+                    onPressed: () async {
+                      final picked = await showModalBottomSheet<String>(
+                        context: context,
+                        builder: (ctx) => Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: ListView(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text('انتخاب شهر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                              ),
+                              for (final c in HomePage.cities)
+                                ListTile(
+                                  title: Text(c),
+                                  trailing: c == city ? const Icon(Icons.check, color: green) : null,
+                                  onTap: () => Navigator.pop(ctx, c),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                      if (picked != null) HomePage.selectedCity.value = picked;
+                    },
+                    icon: const Icon(Icons.location_on_outlined, size: 18),
+                    label: Text(city ?? 'انتخاب شهر'),
+                  ),
                 ),
                 IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded)),
               ],
@@ -217,7 +248,13 @@ class ProductCard extends StatelessWidget {
         const SizedBox(height: 5),
         Text(price, style: const TextStyle(color: green, fontWeight: FontWeight.w700, fontSize: 11)),
         const SizedBox(height: 4),
-        const Row(children: [Icon(Icons.location_on_outlined, size: 13, color: Colors.grey), Text('شهر شما', style: TextStyle(fontSize: 10, color: Colors.grey))]),
+                ValueListenableBuilder<String?>(
+          valueListenable: HomePage.selectedCity,
+          builder: (context, city, _) => Row(children: [
+            const Icon(Icons.location_on_outlined, size: 13, color: Colors.grey),
+            Text(city ?? 'شهر شما', style: const TextStyle(fontSize: 10, color: Colors.grey)),
+          ]),
+        ),
       ])),
     ]),
   );
